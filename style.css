@@ -75,3 +75,30 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); v
   .card { break-inside: avoid; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Seven-step journey */
+.steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
+.steps button { font-size: .85rem; }
+.steps button[aria-current="step"], button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+.types { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.type { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; }
+.type h3 { margin-top: 0; }
+.type p { flex: 1; color: var(--muted); font-size: .9rem; }
+.type.chosen { border-color: var(--accent); }
+#screen fieldset { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.hint { color: var(--muted); font-size: .9rem; }
+.switch { display: flex; flex-direction: column; gap: 4px; max-width: 360px; margin-bottom: 12px; font-weight: 600; }
+.doc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.doc label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 280px; }
+.doc input { max-width: 100%; }
+.status { flex: 1 1 220px; margin: 0; font-size: .9rem; color: var(--muted); }
+.status.read { color: var(--good); }
+.status.unread { color: var(--warn); }
+.bad-list, .bad-text { color: var(--bad); }
+.review { display: grid; gap: 12px; max-width: 520px; }
+.review label { display: flex; flex-direction: column; gap: 4px; }
+textarea { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+.review button { justify-self: start; }
+.nav-buttons { justify-content: space-between; margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media print { .steps, .nav-buttons, .note { display: none; } }

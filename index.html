@@ -15,7 +15,7 @@
       <p>Analyse a borrower, assess the risk and see why the lending decision was made.</p>
       <nav aria-label="Sections">
         <button type="button" data-view="assess" aria-current="page">Assess a borrower</button>
-        <button type="button" data-view="batch">Assess many (CSV)</button>
+        <button type="button" data-view="batch">Assess many individuals (CSV)</button>
         <button type="button" data-view="about">How it works</button>
       </nav>
     </div>
@@ -24,102 +24,10 @@
   <main class="wrap">
     <p class="note">Demonstration only. The scoring weights are set by hand, not trained on repayment data. Do not use it to make real lending decisions or enter real personal data.</p>
 
-    <section id="view-assess" class="grid">
-      <form id="form" class="card" novalidate>
-        <div class="samples">
-          <span>Try a sample:</span>
-          <button type="button" data-sample="0">Strong</button>
-          <button type="button" data-sample="1">Borderline</button>
-          <button type="button" data-sample="2">High risk</button>
-        </div>
-
-        <fieldset>
-          <legend>Borrower</legend>
-          <label>Name or reference <input name="name" type="text" maxlength="60"></label>
-          <label>Age <input name="age" type="number" min="18" max="80" inputmode="numeric"></label>
-          <label>Employment
-            <select name="employment">
-              <option value="salaried">Salaried</option>
-              <option value="professional">Self-employed professional</option>
-              <option value="business">Business owner</option>
-              <option value="contract">Contract or gig work</option>
-            </select>
-          </label>
-          <label>Years in current work <input name="yearsEmployed" type="number" min="0" step="0.5" inputmode="decimal"></label>
-          <label>Monthly income (₹) <input name="income" type="number" min="0" step="1000" inputmode="numeric"></label>
-          <label>Existing monthly EMIs (₹) <input name="existingEmi" type="number" min="0" step="500" inputmode="numeric"></label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Loan requested</legend>
-          <label>Loan type
-            <select name="loanType">
-              <option value="personal">Personal loan</option>
-              <option value="home">Home loan</option>
-              <option value="vehicle">Vehicle loan</option>
-              <option value="business">Business loan</option>
-            </select>
-          </label>
-          <label>Loan amount (₹) <input name="amount" type="number" min="10000" step="10000" inputmode="numeric"></label>
-          <label>Tenure (months) <input name="tenure" type="number" min="6" max="360" step="6" inputmode="numeric"></label>
-          <label>Interest rate (% a year) <input name="rate" type="number" min="0" max="40" step="0.25" inputmode="decimal"></label>
-          <label id="collateral-field">Home or vehicle value (₹) <input name="collateral" type="number" min="0" step="10000" inputmode="numeric"></label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Credit history</legend>
-          <label>Credit score (300–900) <small>Blank if no history</small> <input name="creditScore" type="number" min="300" max="900" inputmode="numeric"></label>
-          <label>Card utilisation (%) <small>Blank if no card</small> <input name="utilisation" type="number" min="0" max="100" inputmode="numeric"></label>
-          <label>Late payments, last 12 months <input name="lates" type="number" min="0" inputmode="numeric"></label>
-          <label>Credit enquiries, last 6 months <input name="enquiries" type="number" min="0" inputmode="numeric"></label>
-          <label>Past default or settlement
-            <select name="pastDefault">
-              <option value="no">No</option>
-              <option value="yes">Yes</option>
-            </select>
-          </label>
-        </fieldset>
-      </form>
-
-      <div class="results">
-        <div id="errors" class="card errors" role="alert" hidden></div>
-        <div id="output">
-          <div class="card">
-            <h2>Decision</h2>
-            <p id="decision" class="decision" aria-live="polite"></p>
-            <dl class="stats">
-              <div><dt>Chance of default</dt><dd id="pd"></dd></div>
-              <div><dt>Risk grade</dt><dd id="grade"></dd></div>
-              <div><dt>New EMI</dt><dd id="emi"></dd></div>
-              <div><dt>Debt burden</dt><dd id="foir"></dd></div>
-              <div><dt>Total interest</dt><dd id="interest"></dd></div>
-              <div><dt>Largest amount approvable</dt><dd id="max"></dd></div>
-            </dl>
-          </div>
-
-          <div class="card">
-            <h2>Why this decision</h2>
-            <p id="summary"></p>
-            <ul id="breaches" class="breaches"></ul>
-            <h3>What moved the risk</h3>
-            <p class="key"><span class="swatch up"></span>Raises risk <span class="swatch down"></span>Lowers risk</p>
-            <ul id="factors" class="factors"></ul>
-          </div>
-
-          <div class="card" id="improve-card">
-            <h2>What would change the outcome</h2>
-            <ul id="improve"></ul>
-          </div>
-
-          <div class="actions">
-            <button type="button" id="copy">Copy decision summary</button>
-            <button type="button" id="print">Print or save as PDF</button>
-            <span id="copied" role="status"></span>
-          </div>
-        </div>
-      </div>
+    <section id="view-assess">
+      <ol id="steps" class="steps" aria-label="Assessment steps"></ol>
+      <div id="screen" class="card"></div>
     </section>
-
     <section id="view-batch" hidden>
       <div class="card">
         <h2>Assess many borrowers</h2>
@@ -144,22 +52,30 @@
       <div class="card">
         <h2>How it works</h2>
         <ol>
-          <li><strong>Affordability.</strong> The new EMI is calculated and added to existing EMIs. Their share of income is the debt burden (FOIR). For home and vehicle loans, the loan is also compared with the asset's value (LTV).</li>
-          <li><strong>Scorecard.</strong> Each factor raises or lowers risk from a starting default chance of 10%. The result is a logistic (log-odds) scorecard, so every point of the score can be traced to a factor.</li>
-          <li><strong>Lending policy.</strong> Some rules decline an application whatever the score: age under 21 or too old at loan end, income under ₹15,000, debt burden over 65%, credit score under 550, or too high a loan against the asset.</li>
-          <li><strong>Decision.</strong> Below 10% chance of default: approve. From 10% to under 25%: manual review. 25% or more: decline. Applicants with no credit history are never approved automatically.</li>
+          <li><strong>Choose the borrower type.</strong> Individual (including sole proprietors), partnership firm, LLP, private or public company, statutory company, or trust or cooperative society. Each has its own questions and documents.</li>
+          <li><strong>Enter the application and upload documents.</strong> Bank statements in CSV; other documents as text-based PDF, TXT or CSV.</li>
+          <li><strong>Document checks.</strong> Figures are pulled out by matching labels and compared with what was declared. Gaps over 15%, bounced payments and missing documents are flagged.</li>
+          <li><strong>Scorecard.</strong> Individuals are scored on debt burden and credit behaviour (starting default chance 10%). Other borrowers are scored on debt service coverage, profit or surplus, leverage, liquidity, years of operation and repayment history (starting 12%). Statutory companies are also scored on external rating and government guarantee.</li>
+          <li><strong>Policy rules.</strong> Some problems lead to a decline whatever the score, such as repayments that the borrower's cash cannot cover.</li>
+          <li><strong>Recommendation.</strong> Below 10% chance of default: recommend approval. 10% to under 25%: analyst review. 25% or more: recommend decline. Approval is never recommended while documents are missing, unread or flagged.</li>
+          <li><strong>Human review.</strong> A credit analyst records the decision. Overrides need a written reason.</li>
         </ol>
+        <p>MSME classes (from 1 April 2025): Micro up to ₹2.5 crore investment and ₹10 crore turnover; Small up to ₹25 crore and ₹100 crore; Medium up to ₹125 crore and ₹500 crore.</p>
         <h3>Risk grades</h3>
         <p>A: under 5% · B: under 10% · C: under 18% · D: under 30% · E: 30% or more</p>
         <h3>Fairness</h3>
         <p>Gender, religion, caste, marital status and address are not asked for or used. Age is used only for eligibility limits, not for the risk score.</p>
         <h3>Limits</h3>
-        <p>The explanations are generated from the scorecard by rules; no language model is involved. The weights are illustrative and have not been validated against real loan outcomes. A real lender would need to train and test them on its own data and meet regulatory requirements.</p>
+        <p>Documents are read by pattern matching and explanations come from the scorecard by rules; no AI model is involved. The weights are illustrative and have not been validated against real loan outcomes. A real lender would need to train and test them on its own data and meet regulatory requirements.</p>
       </div>
     </section>
   </main>
 
   <script src="engine.js"></script>
+  <script src="business.js"></script>
+  <script src="documents.js"></script>
+  <script src="journeys.js"></script>
   <script src="app.js"></script>
+  <script src="batch.js"></script>
 </body>
 </html>

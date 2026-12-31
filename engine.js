@@ -245,7 +245,8 @@
 
   window.RiskEngine = {
     LOAN_TYPES: LOAN_TYPES, EMPLOYMENT: EMPLOYMENT, BASE_PD: BASE_PD,
-    emi: emi, inr: inr, validate: validate, score: score,
+    emi: emi, inr: inr, validate: validate, score: score, gradeFor: gradeFor,
+    APPROVE_BELOW: APPROVE_BELOW, DECLINE_FROM: DECLINE_FROM,
     maxApprovable: maxApprovable, improvements: improvements, explain: explain
   };
 })();
