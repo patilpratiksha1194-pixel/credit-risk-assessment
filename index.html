@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-Powered Credit Risk Assessment</title>
+  <meta name="description" content="Analyse borrower information, assess credit risk and explain the lending decision.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>AI-Powered Credit Risk Assessment</h1>
+      <p>Analyse a borrower, assess the risk and see why the lending decision was made.</p>
+      <nav aria-label="Sections">
+        <button type="button" data-view="assess" aria-current="page">Assess a borrower</button>
+        <button type="button" data-view="batch">Assess many (CSV)</button>
+        <button type="button" data-view="about">How it works</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="note">Demonstration only. The scoring weights are set by hand, not trained on repayment data. Do not use it to make real lending decisions or enter real personal data.</p>
+
+    <section id="view-assess" class="grid">
+      <form id="form" class="card" novalidate>
+        <div class="samples">
+          <span>Try a sample:</span>
+          <button type="button" data-sample="0">Strong</button>
+          <button type="button" data-sample="1">Borderline</button>
+          <button type="button" data-sample="2">High risk</button>
+        </div>
+
+        <fieldset>
+          <legend>Borrower</legend>
+          <label>Name or reference <input name="name" type="text" maxlength="60"></label>
+          <label>Age <input name="age" type="number" min="18" max="80" inputmode="numeric"></label>
+          <label>Employment
+            <select name="employment">
+              <option value="salaried">Salaried</option>
+              <option value="professional">Self-employed professional</option>
+              <option value="business">Business owner</option>
+              <option value="contract">Contract or gig work</option>
+            </select>
+          </label>
+          <label>Years in current work <input name="yearsEmployed" type="number" min="0" step="0.5" inputmode="decimal"></label>
+          <label>Monthly income (₹) <input name="income" type="number" min="0" step="1000" inputmode="numeric"></label>
+          <label>Existing monthly EMIs (₹) <input name="existingEmi" type="number" min="0" step="500" inputmode="numeric"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Loan requested</legend>
+          <label>Loan type
+            <select name="loanType">
+              <option value="personal">Personal loan</option>
+              <option value="home">Home loan</option>
+              <option value="vehicle">Vehicle loan</option>
+              <option value="business">Business loan</option>
+            </select>
+          </label>
+          <label>Loan amount (₹) <input name="amount" type="number" min="10000" step="10000" inputmode="numeric"></label>
+          <label>Tenure (months) <input name="tenure" type="number" min="6" max="360" step="6" inputmode="numeric"></label>
+          <label>Interest rate (% a year) <input name="rate" type="number" min="0" max="40" step="0.25" inputmode="decimal"></label>
+          <label id="collateral-field">Home or vehicle value (₹) <input name="collateral" type="number" min="0" step="10000" inputmode="numeric"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Credit history</legend>
+          <label>Credit score (300–900) <small>Blank if no history</small> <input name="creditScore" type="number" min="300" max="900" inputmode="numeric"></label>
+          <label>Card utilisation (%) <small>Blank if no card</small> <input name="utilisation" type="number" min="0" max="100" inputmode="numeric"></label>
+          <label>Late payments, last 12 months <input name="lates" type="number" min="0" inputmode="numeric"></label>
+          <label>Credit enquiries, last 6 months <input name="enquiries" type="number" min="0" inputmode="numeric"></label>
+          <label>Past default or settlement
+            <select name="pastDefault">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </label>
+        </fieldset>
+      </form>
+
+      <div class="results">
+        <div id="errors" class="card errors" role="alert" hidden></div>
+        <div id="output">
+          <div class="card">
+            <h2>Decision</h2>
+            <p id="decision" class="decision" aria-live="polite"></p>
+            <dl class="stats">
+              <div><dt>Chance of default</dt><dd id="pd"></dd></div>
+              <div><dt>Risk grade</dt><dd id="grade"></dd></div>
+              <div><dt>New EMI</dt><dd id="emi"></dd></div>
+              <div><dt>Debt burden</dt><dd id="foir"></dd></div>
+              <div><dt>Total interest</dt><dd id="interest"></dd></div>
+              <div><dt>Largest amount approvable</dt><dd id="max"></dd></div>
+            </dl>
+          </div>
+
+          <div class="card">
+            <h2>Why this decision</h2>
+            <p id="summary"></p>
+            <ul id="breaches" class="breaches"></ul>
+            <h3>What moved the risk</h3>
+            <p class="key"><span class="swatch up"></span>Raises risk <span class="swatch down"></span>Lowers risk</p>
+            <ul id="factors" class="factors"></ul>
+          </div>
+
+          <div class="card" id="improve-card">
+            <h2>What would change the outcome</h2>
+            <ul id="improve"></ul>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="copy">Copy decision summary</button>
+            <button type="button" id="print">Print or save as PDF</button>
+            <span id="copied" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-batch" hidden>
+      <div class="card">
+        <h2>Assess many borrowers</h2>
+        <p>Upload a CSV file with one borrower per row. The file is read in your browser and is never sent anywhere.</p>
+        <div class="actions">
+          <label class="file">Choose CSV file <input type="file" id="csv" accept=".csv,text/csv"></label>
+          <button type="button" id="demo-batch">Use sample borrowers</button>
+          <button type="button" id="template">Download template</button>
+          <button type="button" id="export" hidden>Download results</button>
+        </div>
+        <p id="batch-status" role="status"></p>
+        <div class="table-wrap">
+          <table id="batch-table" hidden>
+            <thead><tr><th>Borrower</th><th>Loan</th><th>Amount</th><th>Default chance</th><th>Grade</th><th>Decision</th><th>Main reason</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-about" hidden>
+      <div class="card">
+        <h2>How it works</h2>
+        <ol>
+          <li><strong>Affordability.</strong> The new EMI is calculated and added to existing EMIs. Their share of income is the debt burden (FOIR). For home and vehicle loans, the loan is also compared with the asset's value (LTV).</li>
+          <li><strong>Scorecard.</strong> Each factor raises or lowers risk from a starting default chance of 10%. The result is a logistic (log-odds) scorecard, so every point of the score can be traced to a factor.</li>
+          <li><strong>Lending policy.</strong> Some rules decline an application whatever the score: age under 21 or too old at loan end, income under ₹15,000, debt burden over 65%, credit score under 550, or too high a loan against the asset.</li>
+          <li><strong>Decision.</strong> Below 10% chance of default: approve. From 10% to under 25%: manual review. 25% or more: decline. Applicants with no credit history are never approved automatically.</li>
+        </ol>
+        <h3>Risk grades</h3>
+        <p>A: under 5% · B: under 10% · C: under 18% · D: under 30% · E: 30% or more</p>
+        <h3>Fairness</h3>
+        <p>Gender, religion, caste, marital status and address are not asked for or used. Age is used only for eligibility limits, not for the risk score.</p>
+        <h3>Limits</h3>
+        <p>The explanations are generated from the scorecard by rules; no language model is involved. The weights are illustrative and have not been validated against real loan outcomes. A real lender would need to train and test them on its own data and meet regulatory requirements.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
