@@ -46,6 +46,7 @@
 
   function replaceDraft(make) {
     function go() {
+      window.AI.forget("draft");
       S.setDraft(make());
       location.hash = "#/assess/1";
     }
@@ -68,7 +69,15 @@
     return { id: null, type: type, values: Object.assign({}, s.values), docs: docs };
   }
 
-  function loadSample(type) { replaceDraft(function () { return sampleDraft(type); }); }
+  function loadSample(type) {
+    replaceDraft(function () {
+      var docs = J.SAMPLES[type].docs;
+      Object.keys(docs).forEach(function (k) {
+        window.AI.keep("draft", k, new File([docs[k]], "sample-" + k + (k === "bank" ? ".csv" : ".txt")));
+      });
+      return sampleDraft(type);
+    });
+  }
 
   function edit(id) {
     var app = S.find(id);
@@ -213,13 +222,14 @@
           var current = S.draft;
           if (!current || current.type !== type || current.id !== draft.id) return;
           current.docs[k] = result;
+          window.AI.keep(current.id || "draft", k, file);
           save(current);
           if (location.hash === "#/assess/5") window.Router.render(true);
           U.toast(result.status === "read" ? A.docLabel(k) + " added." : A.docLabel(k) + " added, but it could not be read.");
         });
       });
       var row = box("doc-row", add(el("label", null, "field grow"), el("span", D.TYPES[k].label), input), status);
-      if (doc) row.append(button("Remove", function () { delete draft.docs[k]; save(draft); window.Router.render(true); }));
+      if (doc) row.append(button("Remove", function () { delete draft.docs[k]; window.AI.drop(draft.id || "draft", k); save(draft); window.Router.render(true); }));
       card.append(row);
     });
   }
@@ -280,6 +290,7 @@
       var submit = button(draft.id ? "Save and reassess" : "Submit for assessment", function () {
         submit.disabled = true;
         var app = S.submit(draft);
+        window.AI.move("draft", app.id);
         U.toast(app.ref + " saved. Assessment ready.");
         location.hash = "#/app/" + app.id;
       }, "primary");

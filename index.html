@@ -107,7 +107,7 @@
       <h3>Fairness</h3>
       <p>Gender, religion, caste, marital status and address are not asked for or used. Age is used only for eligibility limits, not for the risk score.</p>
       <h3>Limits</h3>
-      <p>Documents are read by pattern matching and explanations come from the scorecard by rules; no AI model is involved. The weights are illustrative and have not been validated against real loan outcomes. A real lender would need to train and test them on its own data and meet regulatory requirements.</p>
+      <p>The scorecard reads documents by pattern matching and explains itself by rules, without AI. With your own API key you can also ask Claude, an AI model, for a second opinion: it reads the application and documents, but is not shown the scorecard's recommendation. Policy breaches and unverified documents still block approval, and the analyst decides. The weights are illustrative and have not been validated against real loan outcomes. A real lender would need to train and test them on its own data and meet regulatory requirements.</p>
     </section>
   </template>
 
@@ -121,6 +121,7 @@
   <script src="wizard.js"></script>
   <script src="results.js"></script>
   <script src="pages.js"></script>
+  <script src="ai.js"></script>
   <script src="batch.js"></script>
   <script src="app.js"></script>
 </body>

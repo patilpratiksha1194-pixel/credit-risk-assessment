@@ -19,12 +19,21 @@ Borrower types: **individual**, **sole proprietorship**, **company** (private or
 
 Bulk CSV scoring of individuals is reached from New Assessment or Applications.
 
-Applications are saved in the browser's local storage. Nothing is sent to a server. Uploaded files are not kept, only the figures read from them. Choosing a PDF loads the open-source pdf.js reader from cdnjs.
+## AI second opinion (optional)
+
+Add your own [Claude API](https://platform.claude.com) key in Settings, then choose **Get Claude's assessment** on an application. Claude (`claude-opus-5-6`) reads the application data and documents and returns a recommendation, reasons, concerns and conditions. It is not shown the scorecard's recommendation. Lending policy breaches and unverified documents still block approval, and the analyst makes the final decision.
+
+The key is kept only until the tab is closed and is sent only to Anthropic. Running an assessment sends the application data and attached documents to Anthropic and is billed to your account. Names and registration numbers are left out of the application data, but documents are sent as they are.
+
+## Data
+
+Applications are saved in the browser's local storage. Nothing is sent anywhere unless you ask for an AI assessment. Uploaded files are not kept after the page is closed, only the figures read from them. Choosing a PDF loads the open-source pdf.js reader from cdnjs.
 
 ## Limits
 
 - The scorecard weights are set by hand and have not been tested against real loans.
-- No AI model is used. Documents are read by matching labels; scans and photos are not read.
+- The scorecard uses no AI: it reads documents by matching labels and does not read scans. Only the optional Claude assessment does.
+- AI answers can be wrong and can differ between runs.
 - Saved applications stay on one browser and are not shared between users. There are no logins.
 
 ## Run it
@@ -46,5 +55,6 @@ Open `index.html` in a browser. There is nothing to install or build.
 | `wizard.js` | Borrower selection and assessment form |
 | `results.js` | Results, credit report and analyst review |
 | `pages.js` | Overview, applications, documents, analytics, review, reports, settings |
+| `ai.js` | Optional Claude assessment |
 | `batch.js` | Bulk CSV scoring |
 | `app.js` | Page routing |

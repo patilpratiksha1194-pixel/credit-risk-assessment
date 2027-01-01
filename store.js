@@ -102,6 +102,14 @@
     save();
   }
 
+  function setAi(id, ai) {
+    var app = find(id);
+    if (!app) return;
+    app.ai = ai;
+    log(app, "AI assessment added");
+    save();
+  }
+
   function remove(id) {
     var app = find(id);
     if (!app) return;
@@ -126,7 +134,7 @@
     get theme() { return data.theme; },
     get problem() { return problem; },
     find: find, clone: clone, statusOf: statusOf, isCompleted: isCompleted, latestReview: latestReview,
-    submit: submit, addReview: addReview, remove: remove,
+    submit: submit, addReview: addReview, setAi: setAi, remove: remove,
     setDraft: function (draft) { data.draft = draft; save(); },
     setTheme: function (theme) { data.theme = theme; save(); },
     setAnalyst: function (name) { data.analyst = name; save(); },

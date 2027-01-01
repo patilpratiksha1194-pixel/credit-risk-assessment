@@ -111,7 +111,7 @@
   }
 
   function assessmentTab(view, app, a) {
-    add(view, recommendation(a), headline(a));
+    add(view, recommendation(a), headline(a), window.AI.panel(app, a));
     var p = U.panel("Risk indicators"); p.append(indicators(a)); view.append(p);
     var f = U.panel("Financial ratios"); f.append(ratioTable(a)); view.append(f);
     var k = U.panel("Key risk factors");
@@ -136,7 +136,7 @@
       ["Report date", new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })],
       ["Status", review ? review.action + " — " + review.analyst : "Awaiting analyst review. This is not a lending decision."]
     ]));
-    add(p, el("h3", "System recommendation"), recommendation(a), headline(a), explanation(app, a));
+    add(p, el("h3", "System recommendation"), recommendation(a), headline(a), explanation(app, a), window.AI.reportSection(app, a));
     if (a.result.breaches.length) add(p, el("h3", "Policy rules broken"), U.list(a.result.breaches, "plain bad-text"));
     add(p, el("h3", "Supporting evidence"), ratioTable(a));
     var evidence = a.checks.flags.concat(a.checks.missing.map(function (m) { return "Missing: " + m + "."; }), a.checks.unread, a.checks.matches, a.checks.notes);
@@ -149,6 +149,8 @@
 
   function reviewTab(view, app, a) {
     view.append(recommendation(a));
+    var second = window.AI.recommendation(app, a);
+    if (second) view.append(U.alert("Claude's second opinion: " + second + ".", "info", U.link("Read its reasons", "#/app/" + app.id)));
     var p = U.panel("Record a decision");
     p.append(el("p", "Grade " + a.result.grade + ", default probability " + (a.result.pd * 100).toFixed(1) + "% (illustrative). Current status: " + S.statusOf(app) + ".", "muted"));
     var form = el("form", null, "form-grid single");

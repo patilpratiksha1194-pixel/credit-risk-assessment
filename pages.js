@@ -135,7 +135,7 @@
   function documents(view, id) {
     var sources = S.apps.map(function (a) { return { key: a.id, label: a.ref + " · " + (a.values.name || "Not named"), app: a }; });
     if (S.draft) sources.unshift({ key: "draft", label: "Unsubmitted draft" + (S.draft.values.name ? " · " + S.draft.values.name : ""), app: S.draft });
-    view.append(el("p", "Figures are found by matching labels in CSV, text and text-based PDF files. No AI model reads the documents, and scans are not read. Confirm values against the originals.", "muted"));
+    view.append(el("p", "Figures are found by matching labels in CSV, text and text-based PDF files. These checks do not use AI, and they do not read scans. The optional AI assessment on an application can. Confirm values against the originals.", "muted"));
     if (!sources.length) return noApps(view, "No documents yet");
 
     var current = sources.filter(function (s) { return s.key === id; })[0] || sources[0];
@@ -288,10 +288,10 @@
     name.addEventListener("change", function () { S.setAnalyst(name.value.trim()); U.toast("Analyst name saved."); });
     add(pref, box("form-grid single", add(el("label", null, "field"), el("span", "Appearance"), theme),
                                       add(el("label", null, "field"), el("span", "Default analyst name"), name)));
-    view.append(pref);
+    view.append(pref, window.AI.settingsPanel());
 
     var data = U.panel("Data");
-    data.append(el("p", "Applications are saved in this browser only and are not sent to a server. Anyone using this browser profile can see them. Do not enter real personal data.", "muted"));
+    data.append(el("p", "Applications are saved in this browser only. Nothing is sent anywhere unless you ask for an AI assessment. Anyone using this browser profile can see them. Do not enter real personal data.", "muted"));
     data.append(box("row", button("Load sample applications", loadSamples),
       button("Remove samples", function () {
         var n = S.apps.filter(function (a) { return a.sample; });
