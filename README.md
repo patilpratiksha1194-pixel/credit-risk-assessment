@@ -6,25 +6,26 @@ A Banking / FinTech tool that analyses borrower information, assesses risk and e
 
 ## What it does
 
-Six borrower types: **individual** (including sole proprietors), **partnership firm**, **LLP**, **company** (private or public), **statutory company**, and **trust or cooperative society**. MSME size class can be added where it applies.
+Borrower types: **individual**, **sole proprietorship**, **company** (private or public), **partnership firm**, **LLP**, **statutory company**, and **trust or cooperative society**. MSME status can be added where it applies.
 
-1. Select the borrower type.
-2. Enter application details.
-3. Upload financial documents.
-4. Check documents: missing items, extracted figures and inconsistencies.
-5. Assess risk: ratios, repayment capacity, chance of default and grade.
-6. Read an explainable credit report with next steps.
-7. A credit analyst approves, declines or asks for more information.
+- **Overview:** application counts, recent applications, risk and borrower charts, activity.
+- **New Assessment:** six steps, from borrower information to review and submit.
+- **Applications:** search and filter, then open a result, credit report or analyst review.
+- **Document Intelligence:** processing status, extracted and declared values, mismatches, missing items and source references.
+- **Risk Analytics:** grades, recommendations, default probability and common risk factors.
+- **Analyst Review:** decision queue and history.
+- **Reports:** printable credit reports and a CSV summary.
+- **Settings:** light or dark appearance, sample data, delete data, and how scoring works.
 
-A separate tab scores a CSV of individual borrowers.
+Bulk CSV scoring of individuals is reached from New Assessment or Applications.
 
-Everything runs in the browser. No borrower data is sent to a server or stored. Choosing a PDF loads the open-source pdf.js reader from cdnjs.
+Applications are saved in the browser's local storage. Nothing is sent to a server. Uploaded files are not kept, only the figures read from them. Choosing a PDF loads the open-source pdf.js reader from cdnjs.
 
 ## Limits
 
 - The scorecard weights are set by hand and have not been tested against real loans.
 - No AI model is used. Documents are read by matching labels; scans and photos are not read.
-- Analyst decisions last only while the page is open.
+- Saved applications stay on one browser and are not shared between users. There are no logins.
 
 ## Run it
 
@@ -34,10 +35,16 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 | File | Purpose |
 |---|---|
-| `index.html`, `style.css` | Page and styling |
+| `index.html`, `style.css` | Page shell, sidebar and design system |
 | `engine.js` | Scorecard for individuals |
 | `business.js` | Scorecard for other borrowers, MSME classes |
 | `documents.js` | Document reading |
 | `journeys.js` | Questions, documents and samples for each borrower type |
-| `app.js` | The seven steps, report and review |
-| `batch.js` | CSV scoring |
+| `assess.js` | Validation, document checks and recommendation |
+| `store.js` | Saved applications, draft and preferences |
+| `ui.js` | Reusable interface pieces |
+| `wizard.js` | Borrower selection and assessment form |
+| `results.js` | Results, credit report and analyst review |
+| `pages.js` | Overview, applications, documents, analytics, review, reports, settings |
+| `batch.js` | Bulk CSV scoring |
+| `app.js` | Page routing |

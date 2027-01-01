@@ -47,6 +47,8 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  window.Csv = { toCsv: toCsv, download: download };
+
   var exportRows = [];
 
   function runBatch(records) {
@@ -72,7 +74,7 @@
         var top = r.factors.filter(function (f) { return approved ? f.effect < -0.1 : f.effect > 0.1; })[0];
         var reason = r.breaches[0] || (r.thinFile ? "No credit history." : top ? top.text : "No single factor stands out.");
         var tag = el("td");
-        tag.append(el("span", r.decision, "tag " + r.decision.split(" ")[0]));
+        tag.append(el("span", r.decision, "badge " + { Approve: "good", "Manual review": "warn", Decline: "bad" }[r.decision]));
         tr.append(el("td", name), el("td", E.LOAN_TYPES[v.data.loanType].label), el("td", E.inr(v.data.amount)),
                   el("td", (r.pd * 100).toFixed(1) + "%"), el("td", r.grade), tag, el("td", reason));
         exportRows.push([name, v.data.loanType, v.data.amount, (r.pd * 100).toFixed(1), r.grade, r.decision, E.explain(v.data, r)]);

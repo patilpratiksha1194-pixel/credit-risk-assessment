@@ -118,7 +118,9 @@
     });
     var n = Object.keys(months).length;
     if (!n) return null;
+    var keys = Object.keys(months).sort();
     return {
+      rows: rows.length - 1, from: keys[0], to: keys[n - 1],
       months: n, avgCredits: credits / n, avgSalary: salary / n, avgDebits: debits / n, avgEmi: emis / n,
       bounces: bounces,
       avgBalance: balances.length ? balances.reduce(function (a, b) { return a + b; }, 0) / balances.length : null
@@ -143,7 +145,11 @@
     }
     if (def.udyam) {
       var u = /UDYAM-[A-Z]{2}-\d{2}-\d{7}/i.exec(text);
-      if (u) { out.udyam = u[0].toUpperCase(); out.status = "read"; }
+      if (u) {
+        out.udyam = u[0].toUpperCase();
+        out.udyamLine = text.slice(0, u.index).split(/\r?\n/).length;
+        out.status = "read";
+      }
       else out.notes.push("No Udyam registration number found.");
       return out;
     }
@@ -151,7 +157,8 @@
     def.fields.forEach(function (f) {
       for (var i = 0; i < lines.length; i++) {
         var n = figureAfter(lines[i], f[2]);
-        if (isFinite(n)) { out.values[f[0]] = { label: f[1], value: n }; break; }
+        // line and text are the source reference shown beside the figure.
+        if (isFinite(n)) { out.values[f[0]] = { label: f[1], value: n, line: i + 1, text: lines[i].trim().slice(0, 120) }; break; }
       }
     });
     if (Object.keys(out.values).length) out.status = "read";

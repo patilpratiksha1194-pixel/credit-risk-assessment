@@ -7,75 +7,121 @@
   <meta name="description" content="Analyse borrower information, assess credit risk and explain the lending decision.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply the chosen theme before the page is drawn. Light unless chosen otherwise.
+    var theme = "light";
+    try { theme = JSON.parse(localStorage.getItem("cra.v1")).theme || theme; } catch (e) {}
+    if (theme !== "system") document.documentElement.dataset.theme = theme;
+  </script>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <h1>AI-Powered Credit Risk Assessment</h1>
-      <p>Analyse a borrower, assess the risk and see why the lending decision was made.</p>
-      <nav aria-label="Sections">
-        <button type="button" data-view="assess" aria-current="page">Assess a borrower</button>
-        <button type="button" data-view="batch">Assess many individuals (CSV)</button>
-        <button type="button" data-view="about">How it works</button>
-      </nav>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-overview" viewBox="0 0 24 24"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-applications" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-documents" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-analytics" viewBox="0 0 24 24"><path d="M4 20h16M7 17v-6M12 17V5M17 17v-9"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></symbol>
+    <symbol id="i-reports" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></symbol>
+    <symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 20V9l6 4V9l6 4V4h5v16zM7 17h2M12 17h2M16 17h1"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M5 21V3h10v18M15 9h4v12M3 21h18M8 7h4M8 11h4M8 15h4"/></symbol>
+  </svg>
+
+  <a class="skip" id="skip" href="#page-title">Skip to content</a>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <svg class="icon" aria-hidden="true"><use href="#i-review"/></svg>
+      <span>AI-Powered<br>Credit Risk Assessment</span>
     </div>
-  </header>
+    <nav aria-label="Main">
+      <a href="#/overview" data-page="overview"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg>Overview</a>
+      <a href="#/new" data-page="new"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>New Assessment</a>
+      <a href="#/applications" data-page="applications"><svg class="icon" aria-hidden="true"><use href="#i-applications"/></svg>Applications</a>
+      <a href="#/documents" data-page="documents"><svg class="icon" aria-hidden="true"><use href="#i-documents"/></svg>Document Intelligence</a>
+      <a href="#/analytics" data-page="analytics"><svg class="icon" aria-hidden="true"><use href="#i-analytics"/></svg>Risk Analytics</a>
+      <a href="#/review" data-page="review"><svg class="icon" aria-hidden="true"><use href="#i-review"/></svg>Analyst Review</a>
+      <a href="#/reports" data-page="reports"><svg class="icon" aria-hidden="true"><use href="#i-reports"/></svg>Reports</a>
+      <a href="#/settings" data-page="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a>
+    </nav>
+    <p class="sidebar-note">Demonstration only. Not for real lending decisions.</p>
+  </aside>
+  <div id="scrim" class="scrim"></div>
 
-  <main class="wrap">
-    <p class="note">Demonstration only. The scoring weights are set by hand, not trained on repayment data. Do not use it to make real lending decisions or enter real personal data.</p>
+  <div class="shell">
+    <header class="topbar">
+      <button type="button" id="menu" class="btn menu" aria-controls="sidebar" aria-expanded="false" aria-label="Menu">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <h1 id="page-title" tabindex="-1">Overview</h1>
+      <a href="#/new" class="btn primary">New assessment</a>
+    </header>
 
-    <section id="view-assess">
-      <ol id="steps" class="steps" aria-label="Assessment steps"></ol>
-      <div id="screen" class="card"></div>
-    </section>
-    <section id="view-batch" hidden>
-      <div class="card">
-        <h2>Assess many borrowers</h2>
-        <p>Upload a CSV file with one borrower per row. The file is read in your browser and is never sent anywhere.</p>
-        <div class="actions">
-          <label class="file">Choose CSV file <input type="file" id="csv" accept=".csv,text/csv"></label>
-          <button type="button" id="demo-batch">Use sample borrowers</button>
-          <button type="button" id="template">Download template</button>
-          <button type="button" id="export" hidden>Download results</button>
+    <main class="content">
+      <noscript><p class="alert bad">This application needs JavaScript.</p></noscript>
+      <div class="demo-note">Demonstration only. The scoring weights are set by hand, not trained on repayment data. Do not use it to make real lending decisions or enter real personal data.</div>
+      <div id="view"></div>
+
+      <section id="bulk" class="panel" hidden>
+        <div class="panel-head"><h2>Assess many individuals</h2></div>
+        <p>Upload a CSV file with one borrower per row. The file is read in your browser and is never sent anywhere. Bulk results are not added to Applications.</p>
+        <div class="row">
+          <label class="btn file">Choose CSV file <input type="file" id="csv" accept=".csv,text/csv"></label>
+          <button type="button" class="btn" id="demo-batch">Use sample borrowers</button>
+          <button type="button" class="btn" id="template">Download template</button>
+          <button type="button" class="btn" id="export" hidden>Download results</button>
         </div>
         <p id="batch-status" role="status"></p>
         <div class="table-wrap">
           <table id="batch-table" hidden>
-            <thead><tr><th>Borrower</th><th>Loan</th><th>Amount</th><th>Default chance</th><th>Grade</th><th>Decision</th><th>Main reason</th></tr></thead>
+            <thead><tr><th scope="col">Borrower</th><th scope="col">Loan</th><th scope="col">Amount</th><th scope="col">Default chance (illustrative)</th><th scope="col">Grade</th><th scope="col">Decision</th><th scope="col">Main reason</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
+  </div>
 
-    <section id="view-about" hidden>
-      <div class="card">
-        <h2>How it works</h2>
-        <ol>
-          <li><strong>Choose the borrower type.</strong> Individual (including sole proprietors), partnership firm, LLP, private or public company, statutory company, or trust or cooperative society. Each has its own questions and documents.</li>
-          <li><strong>Enter the application and upload documents.</strong> Bank statements in CSV; other documents as text-based PDF, TXT or CSV.</li>
-          <li><strong>Document checks.</strong> Figures are pulled out by matching labels and compared with what was declared. Gaps over 15%, bounced payments and missing documents are flagged.</li>
-          <li><strong>Scorecard.</strong> Individuals are scored on debt burden and credit behaviour (starting default chance 10%). Other borrowers are scored on debt service coverage, profit or surplus, leverage, liquidity, years of operation and repayment history (starting 12%). Statutory companies are also scored on external rating and government guarantee.</li>
-          <li><strong>Policy rules.</strong> Some problems lead to a decline whatever the score, such as repayments that the borrower's cash cannot cover.</li>
-          <li><strong>Recommendation.</strong> Below 10% chance of default: recommend approval. 10% to under 25%: analyst review. 25% or more: recommend decline. Approval is never recommended while documents are missing, unread or flagged.</li>
-          <li><strong>Human review.</strong> A credit analyst records the decision. Overrides need a written reason.</li>
-        </ol>
-        <p>MSME classes (from 1 April 2025): Micro up to ₹2.5 crore investment and ₹10 crore turnover; Small up to ₹25 crore and ₹100 crore; Medium up to ₹125 crore and ₹500 crore.</p>
-        <h3>Risk grades</h3>
-        <p>A: under 5% · B: under 10% · C: under 18% · D: under 30% · E: 30% or more</p>
-        <h3>Fairness</h3>
-        <p>Gender, religion, caste, marital status and address are not asked for or used. Age is used only for eligibility limits, not for the risk score.</p>
-        <h3>Limits</h3>
-        <p>Documents are read by pattern matching and explanations come from the scorecard by rules; no AI model is involved. The weights are illustrative and have not been validated against real loan outcomes. A real lender would need to train and test them on its own data and meet regulatory requirements.</p>
-      </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <template id="about-content">
+    <section class="panel">
+      <div class="panel-head"><h2>How it works</h2></div>
+      <ol>
+        <li><strong>Choose the borrower type.</strong> Individual, sole proprietorship, company, partnership firm, LLP, statutory company, or trust or cooperative society. Each has its own questions and documents. MSME status can be added where it applies.</li>
+        <li><strong>Enter the application and upload documents.</strong> Bank statements in CSV; other documents as text-based PDF, TXT or CSV.</li>
+        <li><strong>Document checks.</strong> Figures are pulled out by matching labels and compared with what was declared. Gaps over 15%, bounced payments and missing documents are flagged.</li>
+        <li><strong>Scorecard.</strong> Individuals are scored on debt burden and credit behaviour (starting default chance 10%). Other borrowers are scored on debt service coverage, profit or surplus, leverage, liquidity, years of operation and repayment history (starting 12%). Statutory companies are also scored on external rating and government guarantee.</li>
+        <li><strong>Policy rules.</strong> Some problems lead to a decline whatever the score, such as repayments that the borrower's cash cannot cover.</li>
+        <li><strong>Recommendation.</strong> Below 10% chance of default: recommend approval. 10% to under 25%: analyst review. 25% or more: recommend decline. Approval is never recommended while documents are missing, unread or flagged.</li>
+        <li><strong>Human review.</strong> A credit analyst records the decision. Overrides need a written reason.</li>
+      </ol>
+      <p>MSME classes (from 1 April 2025): Micro up to ₹2.5 crore investment and ₹10 crore turnover; Small up to ₹25 crore and ₹100 crore; Medium up to ₹125 crore and ₹500 crore.</p>
+      <h3>Risk grades</h3>
+      <p>A: under 5% · B: under 10% · C: under 18% · D: under 30% · E: 30% or more</p>
+      <h3>Fairness</h3>
+      <p>Gender, religion, caste, marital status and address are not asked for or used. Age is used only for eligibility limits, not for the risk score.</p>
+      <h3>Limits</h3>
+      <p>Documents are read by pattern matching and explanations come from the scorecard by rules; no AI model is involved. The weights are illustrative and have not been validated against real loan outcomes. A real lender would need to train and test them on its own data and meet regulatory requirements.</p>
     </section>
-  </main>
+  </template>
 
   <script src="engine.js"></script>
   <script src="business.js"></script>
   <script src="documents.js"></script>
   <script src="journeys.js"></script>
-  <script src="app.js"></script>
+  <script src="assess.js"></script>
+  <script src="store.js"></script>
+  <script src="ui.js"></script>
+  <script src="wizard.js"></script>
+  <script src="results.js"></script>
+  <script src="pages.js"></script>
   <script src="batch.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
